@@ -119,6 +119,10 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
+          labels: |
+            org.opencontainers.image.version=${{ steps.versions.outputs.SHORT_VERSION }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
           tags: |
             ghcr.io/${{ github.repository }}:${{ steps.versions.outputs.SHORT_VERSION }}
             ghcr.io/${{ github.repository }}:${{ steps.versions.outputs.MAJOR_VERSION }}-stable
