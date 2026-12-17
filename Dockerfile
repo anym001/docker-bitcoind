@@ -7,7 +7,12 @@ ENV APP_USER=bitcoin \
     UMASK=002 \
     BITCOIND_EXTRA_ARGS=""
 
+# The upgrade applies Debian security fixes published after the base image
+# was built; image-freshness.yml rebuilds the image when new ones appear.
+# Existing config files are kept (confold).
 RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
     && apt-get install -y --no-install-recommends ca-certificates gosu bash \
     && update-ca-certificates \
     && rm -rf /var/lib/apt/lists/*

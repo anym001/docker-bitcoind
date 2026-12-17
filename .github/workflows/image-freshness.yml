@@ -1,0 +1,25 @@
+name: Image freshness
+
+# Rebuilds already released images when their base image (debian:stable-slim) was
+# refreshed upstream or Debian security updates are pending inside them.
+# Logic lives in anym001/ci-workflows. Dispatched from the homeserver like
+# release-check.yml (GitHub disables cron after 60 days of repository
+# inactivity).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # dispatch build-docker.yml
+  packages: read   # read labels of the published images on GHCR
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anym001/ci-workflows/actions/image-freshness@fa13fb0992426e35016b03ad51f14402243b0dd8 # v1.0.0
+        with:
+          image: ghcr.io/${{ github.repository }}
+          build-workflow: build-docker.yml
+          # Newest release of each Bitcoin Core major (each has its own -stable tag).
+          track: per-major

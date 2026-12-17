@@ -127,8 +127,20 @@ This image is designed with safety in mind:
 2. `build-docker.yml` workflow:
    - Downloads official binaries and verifies SHA256 + PGP signatures
    - Extracts required binaries (`bitcoind`, `bitcoin-cli`)
-   - Builds and pushes Docker images to GHCR
-   - Creates a GitHub Release for each version
+   - Records the base image (`debian:stable-slim`) digest as image labels
+   - Builds without cache (`apt-get upgrade` pulls in current Debian security fixes)
+     and pushes Docker images to GHCR and Docker Hub
+   - Creates a GitHub Release for each version (not for rebuilds)
+
+3. `image-freshness.yml` workflow (shared logic in
+   [anym001/ci-workflows](https://github.com/anym001/ci-workflows)):
+   - For the newest release of each major, triggers a rebuild of the same
+     version when the base image was refreshed upstream or Debian security
+     updates are pending inside the image
+   - A rebuild overwrites the version, `-stable` and `latest` tags
+
+Both checks are dispatched from the homeserver rather than by GitHub's cron,
+which GitHub disables after 60 days of repository inactivity.
 
 ## Contributing
 
