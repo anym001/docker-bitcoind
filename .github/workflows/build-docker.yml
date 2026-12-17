@@ -10,6 +10,16 @@ on:
         description: 'Set to true to tag this image as latest'
         required: true
         default: "true"
+      REBUILD:
+        description: "Rebuild an already released version (refreshed base image / security updates); skips the GitHub release"
+        required: false
+        default: "false"
+
+# One build per version at a time; a second dispatch for the same version
+# waits instead of racing the first one's push.
+concurrency:
+  group: build-${{ github.event.inputs.VERSION }}
+  cancel-in-progress: false
 
 jobs:
   # Gate the release on the same checks PRs run (lint + wrapper smoke). A red
@@ -113,16 +123,28 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # Records the base image digest as labels; image-freshness.yml compares
+      # them with upstream to rebuild when the base image is refreshed.
+      - name: Resolve base image
+        id: base
+        uses: anym001/ci-workflows/actions/base-image@fa13fb0992426e35016b03ad51f14402243b0dd8 # v1.0.0
+        with:
+          dockerfile: Dockerfile
+
       - name: Build & push Docker images
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ./Dockerfile
           push: true
+          # Always build from scratch so apt-get upgrade runs on rebuilds.
+          pull: true
+          no-cache: true
           labels: |
             org.opencontainers.image.version=${{ steps.versions.outputs.SHORT_VERSION }}
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+            ${{ steps.base.outputs.labels }}
           tags: |
             ghcr.io/${{ github.repository }}:${{ steps.versions.outputs.SHORT_VERSION }}
             ghcr.io/${{ github.repository }}:${{ steps.versions.outputs.MAJOR_VERSION }}-stable
@@ -131,7 +153,9 @@ jobs:
             docker.io/${{ secrets.DOCKERHUB_USERNAME }}/docker-bitcoind:${{ steps.versions.outputs.MAJOR_VERSION }}-stable
             ${{ steps.versions.outputs.LATEST == 'true' && format('docker.io/{0}/docker-bitcoind:latest', secrets.DOCKERHUB_USERNAME) || '' }}
 
+      # A rebuild republishes the same version; its release already exists.
       - name: Create GitHub Release
+        if: github.event.inputs.REBUILD != 'true'
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ steps.versions.outputs.VERSION }}
