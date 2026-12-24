@@ -147,9 +147,9 @@ which GitHub disables after 60 days of repository inactivity.
 ## Contributing
 
 Bug reports and pull requests are welcome. Start with
-[CONTRIBUTING.md](https://github.com/anym001/docker-bitcoind/blob/HEAD/CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/anym001/.github/blob/HEAD/CONTRIBUTING.md).
 Please report security issues privately, as described in
-[SECURITY.md](https://github.com/anym001/docker-bitcoind/blob/HEAD/SECURITY.md).
+[SECURITY.md](https://github.com/anym001/.github/blob/HEAD/SECURITY.md).
 
 ## License
 
