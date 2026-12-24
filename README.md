@@ -1,29 +1,31 @@
-# Bitcoind Docker Images
+# Bitcoin Core Docker Images
 
 [![Tests](https://img.shields.io/github/actions/workflow/status/anym001/docker-bitcoind/ci.yml?label=Tests)](https://github.com/anym001/docker-bitcoind/actions/workflows/ci.yml)
-[![Build](https://img.shields.io/github/actions/workflow/status/anym001/docker-bitcoind/build-docker.yml?label=Build)](https://github.com/anym001/docker-bitcoind/actions/workflows/build-docker.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/anym001/docker-bitcoind/blob/HEAD/LICENSE)
 [![Release](https://img.shields.io/github/v/release/anym001/docker-bitcoind?label=Release)](https://github.com/anym001/docker-bitcoind/releases)
 [![GHCR](https://img.shields.io/badge/GHCR-docker--bitcoind-2496ED?logo=docker&logoColor=white)](https://github.com/anym001/docker-bitcoind/pkgs/container/docker-bitcoind)
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-docker--bitcoind-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/anym001/docker-bitcoind)
 
-This repository provides automated, verified, and signed Docker images for Bitcoin Core (bitcoind).
-Images are built for all official releases starting from v28.0 and pushed to GitHub Container Registry (GHCR).
-All binaries are verified using the official SHA256SUMS and signed checksums.
+**Run your own Bitcoin full node in a container, with an image for every Bitcoin Core release.**
+The images contain the official Bitcoin Core binaries, checked against their checksums
+and the builders' signatures before every build.
 
-The workflow automatically detects new releases from bitcoin/bitcoin and triggers the Docker build.
-The latest tag is set only for the newest official release.
+## Features
 
-## Contents
+- **Up to date:** new Bitcoin Core releases are detected and built automatically,
+  starting from v28.0
+- **Verified:** SHA256 checksums, plus at least three valid builder signatures
+- **Security updates:** the newest release of each major version is rebuilt when its
+  base image or a Debian package gets a security fix
+- **Small attack surface:** runs as a non-root user on `debian:stable-slim`
+- **Fits your file permissions:** `PUID`, `PGID` and `UMASK` are configurable
 
-- [Usage](#usage)
-- [Configuration](#configuration)
-- [Environment Variables](#environment-variables)
-- [Security](#security)
-- [Automated Build System](#automated-build-system)
-- [Contributing](#contributing)
+## Requirements
 
-## Usage
+- A machine that runs Docker
+- Disk space for the blockchain, or a pruned node (`prune=` in `bitcoin.conf`)
+
+## Quick start
 
 Images are published to **GHCR** and **Docker Hub** — use whichever you prefer:
 
@@ -96,7 +98,7 @@ zmqpubrawtx=tcp://0.0.0.0:28333
 
 If no config exists, Bitcoin Core will run with defaults.
 
-## Environment Variables
+### Environment variables
 
 | Variable            | Description                                                   |
 | :------------------ | :------------------------------------------------------------ |
@@ -116,11 +118,11 @@ This image is designed with safety in mind:
 - No unnecessary packages installed
 - Ensures safe access to the mounted volume using `PUID`, `PGID`, and `UMASK`
 
-## Automated Build System
+## Automated builds
 
 1. `release-check.yml` workflow:
    - Checks all official Bitcoin Core releases
-   - Determines which releases are missing in your repo
+   - Determines which releases are missing in this repository
    - Triggers `build-docker.yml` for missing releases
    - Passes `LATEST=true` for the newest release
 
@@ -139,30 +141,27 @@ This image is designed with safety in mind:
      updates are pending inside the image
    - A rebuild overwrites the version, `-stable` and `latest` tags
 
-Both checks are dispatched from the homeserver rather than by GitHub's cron,
+Both checks are dispatched by an external scheduler rather than by GitHub's cron,
 which GitHub disables after 60 days of repository inactivity.
 
 ## Contributing
 
-PRs are welcome, especially improvements to:
-
-- Docker security hardening
-- Improving automated workflows
-- Enhancing testing or verification
-- Image signing and supply-chain security
-- Documentation
+Bug reports and pull requests are welcome. Start with
+[CONTRIBUTING.md](https://github.com/anym001/docker-bitcoind/blob/HEAD/CONTRIBUTING.md).
+Please report security issues privately, as described in
+[SECURITY.md](https://github.com/anym001/docker-bitcoind/blob/HEAD/SECURITY.md).
 
 ## License
 
-The contents of this repository (Dockerfile, scripts, and workflows) are
-licensed under the [MIT License](https://github.com/anym001/docker-bitcoind/blob/HEAD/LICENSE).
+[MIT](https://github.com/anym001/docker-bitcoind/blob/HEAD/LICENSE). You may use, change and share the
+contents of this repository (Dockerfile, scripts and workflows).
 
-This project only packages Bitcoin Core into Docker images; the upstream
-source code is not modified or redistributed in this repository.
-[Bitcoin Core](https://github.com/bitcoin/bitcoin) is distributed under its
-own MIT license, and all upstream copyrights and trademarks remain with their
+The images package [Bitcoin Core](https://github.com/bitcoin/bitcoin) unmodified. It has
+its own MIT license, and all upstream copyrights and trademarks remain with their
 respective owners.
+
+Copyright (C) 2025 anym001
 
 ---
 
-Built with [Claude Code](https://claude.com/claude-code).
+Built with [Claude Code](https://claude.com/claude-code)
